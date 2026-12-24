@@ -1,0 +1,36 @@
+[Unit]
+Description=Hermes Agent Gateway - Messaging Platform Integration
+After=network-online.target
+Wants=network-online.target
+After=user@<YOUR_UID>.service
+Wants=user@<YOUR_UID>.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=<YOUR_LINUX_USER>
+Group=<YOUR_LINUX_USER>
+ExecStart="/home/<YOUR_LINUX_USER>/.hermes/hermes-agent/.hermes/bin/hermes" "gateway" "run"
+WorkingDirectory=/home/<YOUR_LINUX_USER>/.hermes
+Environment="HOME=/home/<YOUR_LINUX_USER>"
+Environment="USER=<YOUR_LINUX_USER>"
+Environment="LOGNAME=<YOUR_LINUX_USER>"
+Environment="PATH=/home/<YOUR_LINUX_USER>/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Environment="HERMES_HOME=/home/<YOUR_LINUX_USER>/.hermes"
+Environment="HERMES_SUPERVISED_CHILD=1"
+Restart=always
+RestartSec=5
+RestartForceExitStatus=75
+SuccessExitStatus=75
+RestartPreventExitStatus=78
+KillMode=mixed
+KillSignal=SIGTERM
+ExecReload=/bin/kill -USR1 $MAINPID
+ExecStop=-"/home/<YOUR_LINUX_USER>/.hermes/hermes-agent/.hermes/bin/hermes" "--run-module" "gateway.systemd_stop_mark"
+ExecStopPost=-"/home/<YOUR_LINUX_USER>/.hermes/hermes-agent/.hermes/bin/hermes" "--run-module" "gateway.cgroup_cleanup"
+TimeoutStopSec=70
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

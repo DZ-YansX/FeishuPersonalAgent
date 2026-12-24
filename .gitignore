@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.db
+*.db-*
+*.log
+*.zip
+__pycache__/
+.venv/
+.DS_Store
+.vscode/
+secrets.json

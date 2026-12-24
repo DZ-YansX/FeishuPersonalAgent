@@ -1,0 +1,71 @@
+# Hermes Agent (~/.hermes/config.yaml) 关键覆盖配置参考
+# 仅使用 Google Cloud Vertex AI (Gemini) + 原生 GCE ADC 免密钥鉴权
+
+timezone: Asia/Shanghai
+
+plugins:
+  load_timeout_seconds: 60
+
+model:
+  provider: vertex
+  default: "google/gemini-3.8-flash"
+
+vertex:
+  project_id: "<YOUR_GCP_PROJECT_ID>"
+  region: "global"
+
+agent:
+  reasoning_effort: "low"
+  reasoning_overrides:
+    google/gemini-helium: "medium"
+    google/gemini-4-hydrogen: "medium"
+    google/gemini-3.1-pro-preview: "medium"
+
+# 前脑容灾回退链（全部走 Vertex AI）
+fallback_providers:
+  - provider: vertex
+    model: google/gemini-3-flash-preview
+  - provider: vertex
+    model: google/gemini-4-hydrogen
+
+# 后脑（子代理委派）：优先 Gemini 4 (medium)，429 时回退 3.1 Pro (medium)
+delegation:
+  provider: vertex
+  model: google/gemini-helium
+  subagent_auto_approve: true
+  max_concurrent_children: 3
+  fallback_providers:
+    - provider: vertex
+      model: google/gemini-4-hydrogen
+    - provider: vertex
+      model: google/gemini-3.1-pro-preview
+
+# 后台辅助任务（独立算力池，不与主模型抢 Gemini 4 配额）
+auxiliary:
+  compression:
+    provider: vertex
+    model: google/gemini-3.8-flash
+  title_generation:
+    provider: vertex
+    model: google/gemini-3.8-flash
+  background_review:
+    enabled: true
+    provider: vertex
+    model: google/gemini-3.8-flash
+
+# 全自动命令执行（单人私用环境免确认弹窗）
+approvals:
+  mode: "off"
+  cron_mode: approve
+  single_query_mode: approve
+  unattended_mode: approve
+
+# 保持飞书对话界面干净：关闭系统告警、后台复盘与过程弹窗
+display:
+  suppress_warning_notifications: true
+  memory_notifications: "off"
+  background_process_notifications: "off"
+  interim_assistant_messages: false
+
+kanban:
+  notify_in_gateway: false

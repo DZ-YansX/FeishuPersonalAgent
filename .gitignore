@@ -12,3 +12,14 @@ __pycache__/
 .DS_Store
 .vscode/
 secrets.json
+
+# 线上运行文件和本地备份
+.hermes/
+/config.yaml
+/config/config.yaml
+/gateway_state.json
+*.bak
+*.bak.*
+*.local
+*.local.*
+*~

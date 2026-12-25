@@ -28,12 +28,11 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `SOUL.md` | 前后脑双脑协作系统提示词模板（按需填写个人信息后同步至 `~/.hermes/SOUL.md`） |
+| `SOUL.md` | 前后脑协作提示词模板，个人背景和偏好仅在服务器上填写 |
 | `config/hermes-overrides.yaml` | Hermes `~/.hermes/config.yaml` 关键配置参考（Vertex AI、前后脑路由、免审批、静默通知） |
 | `.env.example` | 飞书长连接与白名单环境变量模板（切勿提交真实 `.env`） |
 | `systemd/hermes-gateway.service` | Linux 系统级 `systemd` 常驻服务配置参考 |
 | `scripts/setup_gcp_vm.sh` | 一键创建 GCP Always Free VM 与最小权限 Service Account 的脚本 |
-| `scripts/sync_to_vm.sh` | 修改本地 `SOUL.md` 后一键同步到远程 VM 并重启服务的脚本 |
 
 ---
 
@@ -69,7 +68,7 @@ hermes plugins install feishu
 hermes plugins enable feishu
 ```
 
-参考 `config/hermes-overrides.yaml` 配置 `~/.hermes/config.yaml`（将 `<YOUR_GCP_PROJECT_ID>` 替换为你的项目 ID），并将自定义后的 `SOUL.md` 放到 `~/.hermes/SOUL.md`。
+首次部署时，在服务器上参考 `config/hermes-overrides.yaml` 配置 `~/.hermes/config.yaml`，填写实际项目 ID。若 `~/.hermes/SOUL.md` 尚不存在，可用仓库中的 `SOUL.md` 初始化，再在服务器上填写个人背景和偏好。已有配置请保留。
 
 ### 4. 配置飞书开放平台（长连接模式）
 1. 在 [飞书开放平台](https://open.feishu.cn/app) 的**企业/团队组织**下创建企业自建应用（注意：个人非企业租户可能触发 `21001` 权限拦截）。
@@ -83,6 +82,12 @@ hermes plugins enable feishu
 5. 给机器人发第一条私聊消息，按提示执行 `hermes pairing approve feishu <配对码>`，并将自己的 `open_id` 写入 `FEISHU_ALLOWED_USERS` 锁死单用户白名单。
 
 ---
+
+## 维护已有部署
+
+1. 通过上面的 `gcloud compute ssh` 命令登录，直接修改服务器上的文件。保留已有个人设置，不要用仓库模板覆盖线上文件。
+2. 按需重启网关，检查服务状态和飞书连接。确认生效后，只把可复用的改动整理到本地模板。仅涉及个人信息的改动留在线上。
+3. 用占位符替换真实标识和凭证。不要把原始配置、聊天记录、日志或备份下载到仓库。提交前用 `git diff --cached` 检查拟提交内容，并确认 Git 作者和提交者使用可公开的邮箱，再提交并推送到 GitHub。
 
 ## 常用运维命令
 
